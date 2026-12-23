@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.freedownloadmanager.Manager</id>
+  <launchable type="desktop-id">free-download-manager.desktop</launchable>
+  <name>Free Download Manager</name>
+  <summary>Powerful modern download accelerator and organizer</summary>
+  <developer_name>FreeDownloadManager Team</developer_name>
+  <url type="homepage">https://www.freedownloadmanager.org/</url>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <description>
+    <p>
+      Free Download Manager is a powerful, modern cross-platform download
+      accelerator and organizer. It supports HTTP/HTTPS, BitTorrent and magnet
+      links, segmented downloads, and browser integration.
+    </p>
+  </description>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://www.freedownloadmanager.org/public/img/screen_linux.png</image>
+      <caption>Main window</caption>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <update_contact>support@freedownloadmanager.org</update_contact>
+</component>
