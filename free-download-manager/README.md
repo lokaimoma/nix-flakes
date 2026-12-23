@@ -76,7 +76,7 @@ FDM ships its own Qt runtime.
 | `programs.free-download-manager.enable` | bool | `false` | Add FDM to `environment.systemPackages`. |
 | `programs.free-download-manager.package` | package | `pkgs.callPackage ./package.nix {}` | Package to use. |
 | `programs.free-download-manager.settings` | INI attrset | `{}` | Declarative `settings.ini` sections (for example `General = { theme = "dark"; }`). |
-| `programs.free-download-manager.config` | path or string | `null` | Raw `settings.ini` contents or a path to an INI file. Mutually exclusive with `settings`. |
+| `programs.free-download-manager.config` | path literal or string | `null` | Raw `settings.ini` contents (strings are written verbatim), or a Nix path literal to an INI file (for example `./settings.ini`). Mutually exclusive with `settings`. |
 
 When `settings` or `config` is set, the module installs
 `/etc/free-download-manager/settings.ini`. On launch, the `free-download-manager`
@@ -97,6 +97,15 @@ backing up an existing regular file to `settings.ini.bak` first.
   made to those preferences from FDM's GUI will not persist across restarts
   (FDM continues to run normally). Remove `settings`/`config` or edit your Nix
   configuration to change them.
+- When removing `settings`/`config` from your configuration, also remove the
+  user symlink `$XDG_DATA_HOME/Softdeluxe/Free Download Manager/settings.ini`
+  (and optionally restore `settings.ini.bak`) so FDM can resume writing its own
+  mutable `settings.ini`. The wrapper only creates/updates the symlink while
+  `/etc/free-download-manager/settings.ini` exists and does not delete stale
+  links.
+- Pass file paths to `config` as Nix path literals (for example
+  `./free-download-manager-settings.ini`). A plain string is treated as the
+  literal contents of `settings.ini`, not as a path.
 - FDM creates its own autostart entry, MIME associations, and browser
   native-messaging manifests under `$HOME` when it starts. Those runtime files
   are not managed by this module. The generated autostart entry points directly

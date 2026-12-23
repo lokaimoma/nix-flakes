@@ -11,7 +11,10 @@ let
 
   settingsValue =
     if cfg.config != null then
-      if builtins.isPath cfg.config then cfg.config else pkgs.writeText "free-download-manager-settings.ini" cfg.config
+      if builtins.isPath cfg.config then
+        cfg.config
+      else
+        pkgs.writeText "free-download-manager-settings.ini" cfg.config
     else
       settingsFormat.generate "free-download-manager-settings.ini" cfg.settings;
 
@@ -56,11 +59,10 @@ in
       default = null;
       example = lib.literalExpression "./free-download-manager-settings.ini";
       description = ''
-        Raw contents of Free Download Manager's `settings.ini`, or a Nix path
-        literal pointing to a file containing them (for example
-        `./free-download-manager-settings.ini`). Strings are written verbatim
-        as file contents. Mutually exclusive with
-        {option}`programs.free-download-manager.settings`.
+        Raw contents of Free Download Manager's `settings.ini` (strings are
+        written verbatim), or a Nix path literal pointing to a file containing
+        them (for example `./free-download-manager-settings.ini`). Mutually
+        exclusive with {option}`programs.free-download-manager.settings`.
       '';
     };
   };

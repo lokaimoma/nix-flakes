@@ -29,8 +29,9 @@ More tools will be added here as their own directories.
 ```
 
 Tools are kept in their own folders with no shared mutable package list. The root
-flake imports each folder and exposes the names; adding a tool does not require
-changing existing tool directories.
+flake explicitly lists and re-exports each tool's package, overlay entry, and
+NixOS module; adding a tool means adding its folder and wiring it into
+`flake.nix` (see [Adding a new tool](#adding-a-new-tool)).
 
 ## Quick start
 
@@ -105,7 +106,7 @@ module output).
 | `programs.<tool>.enable` | Enable the tool and add its package to `environment.systemPackages`. |
 | `programs.<tool>.package` | Override the package used by the module. |
 | `programs.<tool>.settings` | Structured settings, rendered to the tool's config file. |
-| `programs.<tool>.config` | Raw config contents or a path to a config file, for formats that do not map cleanly to an attrset. Mutually exclusive with `settings`. |
+| `programs.<tool>.config` | Raw config contents (string) or a Nix path literal to a config file, for formats that do not map cleanly to an attrset. Mutually exclusive with `settings`. |
 
 Generated configuration is installed under `/etc` and linked into the user's
 config directory by the package launcher where the application requires a
@@ -124,22 +125,26 @@ If you prefer not to use the module:
     nixosConfigurations.my-host = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [
-        {
+        ({ pkgs, ... }: {
+          nixpkgs.config.allowUnfree = true;
           nixpkgs.overlays = [ nix-flakes.overlays.default ];
           environment.systemPackages = [ pkgs.free-download-manager ];
-        }
+        })
       ];
     };
   };
 }
 ```
 
-Or reference the package directly:
+Or reference the package directly inside a NixOS module:
 
 ```nix
-environment.systemPackages = [
-  nix-flakes.packages.${pkgs.system}.free-download-manager
-];
+({ pkgs, ... }: {
+  nixpkgs.config.allowUnfree = true;
+  environment.systemPackages = [
+    nix-flakes.packages.${pkgs.stdenv.hostPlatform.system}.free-download-manager
+  ];
+})
 ```
 
 ## Adding a new tool
@@ -187,8 +192,8 @@ environment.systemPackages = [
 - **Module safety:** prefer declarative read-only config in `/etc` over editing
   user state in the Nix store; document when an application mutates its own
   config or keeps settings in a database.
-- **No research artifacts:** `.scout/` and `.hammer/` directories are local
-  scratch and are not tracked.
+- **No research artifacts:** `.scout/` and `.hammer/` directories are kept as
+  local scratch (excluded via `.git/info/exclude`) and are not tracked.
 
 ## License
 

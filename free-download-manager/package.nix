@@ -11,6 +11,7 @@
   libdrm,
   libva,
   libpulseaudio,
+  pipewire,
   libkrb5,
   zlib,
   zstd,
@@ -49,6 +50,7 @@ let
     libdrm
     libva
     libpulseaudio
+    pipewire
     libkrb5
     zlib
     zstd
@@ -117,8 +119,8 @@ stdenv.mkDerivation (finalAttrs: {
       $out/share/icons/hicolor/256x256/apps/free-download-manager.png
     install -Dm644 ${./free-download-manager.desktop} \
       $out/share/applications/free-download-manager.desktop
-    install -Dm644 ${./org.freedownloadmanager.Manager.metainfo.xml} \
-      $out/share/metainfo/org.freedownloadmanager.Manager.metainfo.xml
+    install -Dm644 ${./org.freedownloadmanager.manager.metainfo.xml} \
+      $out/share/metainfo/org.freedownloadmanager.manager.metainfo.xml
 
     runHook postInstall
   '';
@@ -129,18 +131,36 @@ stdenv.mkDerivation (finalAttrs: {
       --prefix QT_PLUGIN_PATH : "$out/libexec/freedownloadmanager/plugins" \
       --prefix QML2_IMPORT_PATH : "$out/libexec/freedownloadmanager/qml" \
       --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath runtimeLibs}" \
-      --prefix PATH : "${lib.makeBinPath [ ffmpeg bubblewrap xdg-utils ]}" \
+      --prefix PATH : "${
+        lib.makeBinPath [
+          ffmpeg
+          bubblewrap
+          xdg-utils
+        ]
+      }" \
       --run ${lib.escapeShellArg ''
         systemConfig="''${FDM_SYSTEM_CONFIG:-/etc/free-download-manager/settings.ini}"
-        if [ -f "$systemConfig" ] && [ -n "''${HOME:-}" ]; then
-          dataHome="''${XDG_DATA_HOME:-$HOME/.local/share}"
-          dataDir="$dataHome/Softdeluxe/Free Download Manager"
-          target="$dataDir/settings.ini"
-          mkdir -p "$dataDir"
-          if [ ! -L "$target" ] && [ -e "$target" ]; then
-            mv -f "$target" "$target.bak"
+        if [ -f "$systemConfig" ]; then
+          case "$systemConfig" in
+            /*) ;;
+            *) systemConfig="$PWD/$systemConfig" ;;
+          esac
+          if [ -n "''${XDG_DATA_HOME:-}" ]; then
+            dataHome="$XDG_DATA_HOME"
+          elif [ -n "''${HOME:-}" ]; then
+            dataHome="$HOME/.local/share"
+          else
+            dataHome=""
           fi
-          ln -sfn "$systemConfig" "$target"
+          if [ -n "$dataHome" ]; then
+            dataDir="$dataHome/Softdeluxe/Free Download Manager"
+            target="$dataDir/settings.ini"
+            mkdir -p "$dataDir"
+            if [ ! -L "$target" ] && [ -e "$target" ]; then
+              mv -f "$target" "$target.bak"
+            fi
+            ln -sfn "$systemConfig" "$target"
+          fi
         fi
       ''}
     ln -s free-download-manager $out/bin/fdm
