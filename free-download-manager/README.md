@@ -11,7 +11,7 @@ This directory contains:
   bundled Qt 6 runtime with `autoPatchelfHook`, wraps the launcher, and removes
   the unused external-database SQL plugins.
 - `module.nix` — NixOS module `programs.free-download-manager`.
-- `free-download-manager.desktop`, `org.freedownloadmanager.Manager.metainfo.xml`
+- `free-download-manager.desktop`, `org.freedownloadmanager.manager.metainfo.xml`
   — desktop integration assets.
 
 ## Package usage
@@ -50,20 +50,34 @@ FDM ships its own Qt runtime.
 
 ## NixOS module
 
+Add the module through your system flake:
+
 ```nix
 {
-  imports = [
-    inputs.nix-flakes.nixosModules.free-download-manager
-  ];
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nix-flakes.url = "github:<owner>/nix-flakes";
+  };
 
-  nixpkgs.config.allowUnfree = true;
+  outputs = { nixpkgs, nix-flakes, ... }: {
+    nixosConfigurations.my-host = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        ./configuration.nix
+        nix-flakes.nixosModules.free-download-manager
+        {
+          nixpkgs.config.allowUnfree = true;
 
-  programs.free-download-manager = {
-    enable = true;
-    settings.General = {
-      theme = "dark";
-      closeButtonHidesApp = true;
-      showSupportTheProjectButton = false;
+          programs.free-download-manager = {
+            enable = true;
+            settings.General = {
+              theme = "dark";
+              closeButtonHidesApp = true;
+              showSupportTheProjectButton = false;
+            };
+          };
+        }
+      ];
     };
   };
 }

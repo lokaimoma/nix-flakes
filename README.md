@@ -24,7 +24,7 @@ More tools will be added here as their own directories.
     ├── package.nix            # Upstream binary package derivation
     ├── module.nix             # NixOS module (programs.free-download-manager)
     ├── free-download-manager.desktop
-    ├── org.freedownloadmanager.Manager.metainfo.xml
+    ├── org.freedownloadmanager.manager.metainfo.xml
     └── README.md
 ```
 
