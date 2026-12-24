@@ -192,8 +192,6 @@ Or reference the package directly inside a NixOS module:
 - **Module safety:** prefer declarative read-only config in `/etc` over editing
   user state in the Nix store; document when an application mutates its own
   config or keeps settings in a database.
-- **No research artifacts:** `.scout/` and `.hammer/` directories are kept as
-  local scratch (excluded via `.git/info/exclude`) and are not tracked.
 
 ## License
 
