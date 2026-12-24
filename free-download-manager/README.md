@@ -56,7 +56,7 @@ Add the module through your system flake:
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nix-flakes.url = "github:<owner>/nix-flakes";
+    nix-flakes.url = "github:lokaimoma/nix-flakes";
   };
 
   outputs = { nixpkgs, nix-flakes, ... }: {

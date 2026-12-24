@@ -36,7 +36,7 @@ NixOS module; adding a tool means adding its folder and wiring it into
 ## Quick start
 
 All examples use `.<output>` from a checkout of this repository. Replace `.`
-with `github:<owner>/nix-flakes` when using the published repository.
+with `github:lokaimoma/nix-flakes` when using the published repository.
 
 ```bash
 # Build and run Free Download Manager directly
@@ -72,7 +72,7 @@ module output).
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nix-flakes.url = "github:<owner>/nix-flakes";
+    nix-flakes.url = "github:lokaimoma/nix-flakes";
   };
 
   outputs = { nixpkgs, nix-flakes, ... }: {
@@ -119,7 +119,7 @@ If you prefer not to use the module:
 
 ```nix
 {
-  inputs.nix-flakes.url = "github:<owner>/nix-flakes";
+  inputs.nix-flakes.url = "github:lokaimoma/nix-flakes";
 
   outputs = { nixpkgs, nix-flakes, ... }: {
     nixosConfigurations.my-host = nixpkgs.lib.nixosSystem {
