@@ -11,6 +11,7 @@ This directory contains:
   bundled Qt 6 runtime with `autoPatchelfHook`, wraps the launcher, and removes
   the unused external-database SQL plugins.
 - `module.nix` — NixOS module `programs.free-download-manager`.
+- `home-module.nix` — Home Manager module `programs.free-download-manager`.
 - `free-download-manager.desktop`, `org.freedownloadmanager.manager.metainfo.xml`
   — desktop integration assets.
 
@@ -83,7 +84,36 @@ Add the module through your system flake:
 }
 ```
 
+### Home Manager module
+
+For a Home Manager configuration, import `homeModules.free-download-manager`
+and enable the program:
+
+```nix
+{
+  imports = [
+    inputs.nix-flakes.homeModules.free-download-manager
+  ];
+
+  programs.free-download-manager = {
+    enable = true;
+    settings.General = {
+      theme = "dark";
+      closeButtonHidesApp = true;
+      showSupportTheProjectButton = false;
+    };
+  };
+}
+```
+
+When `settings` or `config` is set, the Home Manager module writes a read-only
+symlink via `xdg.dataFile` to
+`$XDG_DATA_HOME/Softdeluxe/Free Download Manager/settings.ini`. Removing the
+options lets Home Manager remove its managed symlink on activation.
+
 ### Options
+
+The same options exist on both the NixOS and Home Manager modules:
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -92,7 +122,7 @@ Add the module through your system flake:
 | `programs.free-download-manager.settings` | INI attrset | `{}` | Declarative `settings.ini` sections (for example `General = { theme = "dark"; }`). |
 | `programs.free-download-manager.config` | path literal or string | `null` | Raw `settings.ini` contents (strings are written verbatim), or a Nix path literal to an INI file (for example `./settings.ini`). Mutually exclusive with `settings`. |
 
-When `settings` or `config` is set, the module installs
+When `settings` or `config` is set, the NixOS module installs
 `/etc/free-download-manager/settings.ini`. On launch, the `free-download-manager`
 wrapper links that read-only file to
 `$XDG_DATA_HOME/Softdeluxe/Free Download Manager/settings.ini`
@@ -111,12 +141,14 @@ backing up an existing regular file to `settings.ini.bak` first.
   made to those preferences from FDM's GUI will not persist across restarts
   (FDM continues to run normally). Remove `settings`/`config` or edit your Nix
   configuration to change them.
-- When removing `settings`/`config` from your configuration, also remove the
-  user symlink `$XDG_DATA_HOME/Softdeluxe/Free Download Manager/settings.ini`
-  (and optionally restore `settings.ini.bak`) so FDM can resume writing its own
+- When removing `settings`/`config` from a NixOS module configuration, also
+  remove the user symlink
+  `$XDG_DATA_HOME/Softdeluxe/Free Download Manager/settings.ini` (and
+  optionally restore `settings.ini.bak`) so FDM can resume writing its own
   mutable `settings.ini`. The wrapper only creates/updates the symlink while
   `/etc/free-download-manager/settings.ini` exists and does not delete stale
-  links.
+  links. The Home Manager module manages this symlink through `xdg.dataFile`,
+  so removing the options removes it automatically on activation.
 - Pass file paths to `config` as Nix path literals (for example
   `./free-download-manager-settings.ini`). A plain string is treated as the
   literal contents of `settings.ini`, not as a path.

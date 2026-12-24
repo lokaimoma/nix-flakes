@@ -27,6 +27,11 @@
         default = self.nixosModules.free-download-manager;
       };
 
+      homeModules = {
+        free-download-manager = import ./free-download-manager/home-module.nix;
+        default = self.homeModules.free-download-manager;
+      };
+
       overlays.default = final: _prev: {
         free-download-manager = final.callPackage ./free-download-manager/package.nix { };
       };

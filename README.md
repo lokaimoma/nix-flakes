@@ -2,14 +2,15 @@
 
 A small collection of self-contained Nix flakes for applications and tools that are
 not available in [nixpkgs](https://github.com/NixOS/nixpkgs). Each tool lives in its
-own directory, and the root [`flake.nix`](flake.nix) re-exports every tool as a
-package, overlay entry, and (when it makes sense) a NixOS module.
+own directory and is exposed from the root [`flake.nix`](flake.nix) as a
+package, overlay entry, and—when it makes sense—a NixOS module and/or a Home
+Manager module.
 
 ## Contents
 
 | Tool | Version | License | Platforms | Outputs |
 | --- | --- | --- | --- | --- |
-| [Free Download Manager](free-download-manager/) | 6.37.0.7199 | Unfree (proprietary freeware) | `x86_64-linux` | `packages.free-download-manager`, `nixosModules.free-download-manager` |
+| [Free Download Manager](free-download-manager/) | 6.37.0.7199 | Unfree (proprietary freeware) | `x86_64-linux` | `packages.free-download-manager`, `nixosModules.free-download-manager`, `homeModules.free-download-manager` |
 
 More tools will be added here as their own directories.
 
@@ -23,6 +24,7 @@ More tools will be added here as their own directories.
 └── free-download-manager/
     ├── package.nix            # Upstream binary package derivation
     ├── module.nix             # NixOS module (programs.free-download-manager)
+    ├── home-module.nix        # Home Manager module (programs.free-download-manager)
     ├── free-download-manager.desktop
     ├── org.freedownloadmanager.manager.metainfo.xml
     └── README.md
@@ -101,6 +103,9 @@ module output).
 
 ### Module conventions
 
+The same options are available in both the NixOS module
+(`nixosModules.<tool>`) and the Home Manager module (`homeModules.<tool>`):
+
 | Option | Purpose |
 | --- | --- |
 | `programs.<tool>.enable` | Enable the tool and add its package to `environment.systemPackages`. |
@@ -108,10 +113,36 @@ module output).
 | `programs.<tool>.settings` | Structured settings, rendered to the tool's config file. |
 | `programs.<tool>.config` | Raw config contents (string) or a Nix path literal to a config file, for formats that do not map cleanly to an attrset. Mutually exclusive with `settings`. |
 
-Generated configuration is installed under `/etc` and linked into the user's
-config directory by the package launcher where the application requires a
-writable per-user location. See each tool's README for exact behavior and
-caveats.
+Generated configuration is installed under `/etc` for NixOS modules (and
+linked into the user's config directory by the package launcher where the
+application requires a writable per-user location). Home Manager modules write
+user configuration through `xdg.dataFile` / `xdg.configFile` directly. See each
+tool's README for exact behavior and caveats.
+
+## Home Manager module
+
+For Home Manager, import the module and enable the program:
+
+```nix
+{
+  imports = [
+    inputs.nix-flakes.homeModules.free-download-manager
+  ];
+
+  programs.free-download-manager = {
+    enable = true;
+    settings.General = {
+      theme = "dark";
+      closeButtonHidesApp = true;
+      showSupportTheProjectButton = false;
+    };
+  };
+}
+```
+
+When `settings` or `config` is set, the Home Manager module installs
+`$XDG_DATA_HOME/Softdeluxe/Free Download Manager/settings.ini` as a read-only
+symlink to the generated store file.
 
 ## Using the overlay or package output in a NixOS configuration
 
@@ -158,14 +189,15 @@ Or reference the package directly inside a NixOS module:
      environment variables (Qt/GTK paths, bundled plugins, helper tools).
    - Install desktop entry, icon, metainfo, and a `meta` block with the real
      license and supported platforms.
-3. If the tool has user-facing configuration, add `my-tool/module.nix` exposing
+3. If the tool has user-facing configuration, add NixOS and/or Home Manager
+   modules (`my-tool/module.nix`, `my-tool/home-module.nix`) exposing
    `programs.my-tool` with `enable`, `package`, `settings`, and/or `config`,
    following the conventions above.
 4. Wire the tool into the root `flake.nix`:
    - `packages.<system>.my-tool` and `packages.<system>.default` if it should be
      the default package
    - `overlays.default`
-   - `nixosModules.my-tool` when a module exists
+   - `nixosModules.my-tool` and/or `homeModules.my-tool` when modules exist
    - `checks.<system>.my-tool`
 5. Add `my-tool/README.md` documenting usage, module options, limitations, and
    license/proprietary notes.
