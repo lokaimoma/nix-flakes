@@ -10,7 +10,7 @@ Manager module.
 
 | Tool | Version | License | Platforms | Outputs |
 | --- | --- | --- | --- | --- |
-| [Free Download Manager](free-download-manager/) | 6.37.0.7199 | Unfree (proprietary freeware) | `x86_64-linux` | `packages.free-download-manager`, `nixosModules.free-download-manager`, `homeModules.free-download-manager` |
+| [Free Download Manager](free-download-manager/) | 6.38.0.7290 | Unfree (proprietary freeware) | `x86_64-linux` | `packages.free-download-manager`, `nixosModules.free-download-manager`, `homeModules.free-download-manager` |
 
 More tools will be added here as their own directories.
 

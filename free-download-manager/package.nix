@@ -79,13 +79,13 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "free-download-manager";
-  version = "6.37.0.7199";
+  version = "6.38.0.7290";
 
   src = fetchurl {
     # Versioned official package from FDM's Debian repository. Do not use the
     # moving /6/latest/ URL here.
     url = "https://debrepo.freedownloadmanager.org/pool/main/f/freedownloadmanager/freedownloadmanager_${finalAttrs.version}_amd64.deb";
-    hash = "sha256-cxPrK6cJbfULF1GQSQJN9wL57vCTOJ22C8Y6Z1O4+mA=";
+    hash = "sha256-CTsmuqky5DtJjsdo3A5sLpsa7jJ9EgByJbdjs1yMHGo=";
   };
 
   nativeBuildInputs = [

@@ -7,7 +7,7 @@ magnet support. Upstream ships an x86_64 Linux `.deb` (and an experimental
 
 This directory contains:
 
-- `package.nix` — extracts the official `.deb` (version 6.37.0.7199), patches its
+- `package.nix` — extracts the official `.deb` (version 6.38.0.7290), patches its
   bundled Qt 6 runtime with `autoPatchelfHook`, wraps the launcher, and removes
   the unused external-database SQL plugins.
 - `module.nix` — NixOS module `programs.free-download-manager`.
